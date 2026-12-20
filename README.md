@@ -29,6 +29,17 @@ words (like yes, no, hello, water, help), facing the camera in good light.
 
 Taught words and letters are saved in this browser on this phone only.
 
+## On a Mac (or any computer)
+
+Open the same link in Chrome, Safari or Edge and allow the camera when asked.
+On a computer the app uses the webcam directly: **Live camera** for air writing,
+and **Teach this word** / **Read words** start the webcam by themselves.
+**Choose a video** still reads a saved clip. While on Air writing, the Space and
+Delete keys type a space or remove the last letter.
+
+Safari: if the camera doesn't start, check Safari → Settings for This Website →
+Camera → Allow. Tested in Chrome; not yet tested in Safari.
+
 ## Putting it online with GitHub Pages
 
 Settings → Pages → Build and deployment → Source: **Deploy from a branch**,

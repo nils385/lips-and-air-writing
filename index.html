@@ -8,7 +8,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#221f1c);--ink:light-dark(#141210,#f1eee9);--soft:light-dark(#5f5a53,#a9a39a);--line:light-dark(#d3cec6,#3a3530);--accent:light-dark(#c8371e,#ef5a3c);--stage:#0d0c0b}
+:root{color-scheme:light dark;--bg:#e7e4df;--panel:#fff;--ink:#141210;--soft:#5f5a53;--line:#d3cec6;--accent:#c8371e;--stage:#0d0c0b}
+/* older Safari has no light-dark(): plain values above, dark ones here */
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#171513;--panel:#221f1c;--ink:#f1eee9;--soft:#a9a39a;--line:#3a3530;--accent:#ef5a3c}}
+:root[data-theme=dark]{--bg:#171513;--panel:#221f1c;--ink:#f1eee9;--soft:#a9a39a;--line:#3a3530;--accent:#ef5a3c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
@@ -75,7 +78,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
       <div class="bar" id="bar"></div>
     </div>
     <div class="src">
-      <label class="b main">Record a clip<input type="file" id="rec" accept="video/*" capture="user"></label>
+      <label class="b main" id="recLabel">Record a clip<input type="file" id="rec" accept="video/*" capture="user"></label>
       <label class="b">Choose a video<input type="file" id="pick" accept="video/*"></label>
       <button class="b" id="live">Live camera</button>
       <button class="b" id="stop" hidden>Stop</button>
@@ -111,6 +114,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
       <li>Write big, one capital letter at a time.</li>
       <li>Pause about half a second between letters, and two seconds for a space.</li>
       <li>If letters come out backwards, untick Mirror.</li>
+      <li>On a computer: the Space and Delete keys work too.</li>
     </ul>
   </section>
 

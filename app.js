@@ -6,6 +6,10 @@ import {
 {
   const $ = (id) => document.getElementById(id);
   const view = $("view"), ctx = view.getContext("2d"), vid = $("vid");
+  // Phones and tablets get "Record a clip" (opens the camera app). On a
+  // computer (Mac, PC) that button would only open a file picker, so it is
+  // hidden and Teach/Read use the webcam directly.
+  const isPhone = matchMedia("(pointer: coarse)").matches;
   const FPS = 15; // frames per second analysed (clips and live lip capture)
   const STORE = "lipwrite.v1";
 
@@ -293,7 +297,7 @@ import {
     save();
     renderWords();
     const n = saved.words[word].length;
-    status(n < 3 ? `Saved "${word}" (${n} of 3). Record it again.` : `Saved "${word}" ${n} times. Teach another word, or go to Read.`);
+    status(n < 3 ? `Saved "${word}" (${n} of 3). Do it once more.` : `Saved "${word}" ${n} times. Teach another word, or go to Read.`);
   }
 
   function readFromFrames() {
@@ -432,17 +436,26 @@ import {
   $("copyLip").onclick = () => copy(lipText);
   $("clearLip").onclick = () => { lipText = ""; $("lipOut").textContent = ""; $("lipDetail").textContent = ""; };
 
-  $("teachBtn").onclick = () => {
+  $("teachBtn").onclick = async () => {
     const word = $("teachWord").value.trim();
     if (!word) { status("Type the word to teach first."); $("teachWord").focus(); return; }
     lipAction = "teach";
-    if (stream) beginLiveCapture("teach"); else $("rec").click();
+    if (!stream && !isPhone) await startLive();
+    if (stream) beginLiveCapture("teach"); else if (isPhone) $("rec").click();
   };
-  $("readBtn").onclick = () => {
-    if (stream) { liveCapture ? endLiveCapture() : beginLiveCapture("read"); return; }
+  $("readBtn").onclick = async () => {
+    if (stream && liveCapture) { endLiveCapture(); return; }
     lipAction = "read";
-    $("rec").click();
+    if (!stream && !isPhone) await startLive();
+    if (stream) beginLiveCapture("read"); else if (isPhone) $("rec").click();
   };
+
+  // keyboard (computers): Space and Delete/Backspace while on Air writing
+  addEventListener("keydown", (e) => {
+    if (mode !== "air" || e.target.closest("input, select, textarea") || e.metaKey || e.ctrlKey) return;
+    if (e.key === " ") { e.preventDefault(); $("space").click(); }
+    else if (e.key === "Backspace" || e.key === "Delete") { e.preventDefault(); $("back").click(); }
+  });
   $("wordList").onclick = (e) => {
     const b = e.target.closest("button[data-del]");
     if (!b) return;
@@ -450,6 +463,13 @@ import {
     save(); renderWords(); status(readyLipText());
   };
 
+  if (!isPhone) {
+    $("recLabel").hidden = true;
+    for (const id of ["lipPanel"]) $(id).querySelectorAll("p").forEach((p) => {
+      p.textContent = p.textContent.replace("then record yourself mouthing just that word", "then mouth just that word to the webcam (about 2 seconds)")
+        .replace("then record yourself mouthing one or more taught words, with a short pause between them.", "mouth one or more taught words with a short pause between them, then press Stop reading.");
+    });
+  }
   renderWords();
   ready();
 
